@@ -3,147 +3,485 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cami Plans</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <title>Cami Plans - gestionador de objetivos</title>
+    <meta
+      name="description"
+      content="Organiza hasta 5 tareas activas en un tablero bento por urgencia con calendario semanal/mensual/anual, reloj Pomodoro, notas rápidas, archivo de logros y fondos dinámicos por estación y hora del día."
+    />
+    <meta name="author" content="Camilo Alexander Forero Mancilla" /> <!-- meta SEO yo-->
+    <meta name="theme-color" content="#bf2d59" /> <!-- color de la barra de navegacion-->
+    <link
+      rel="canonical" 
+      href="https://camilo-forero04.github.io/planificador-tareas/"
+    /> <!-- soy el original, evita duplicados -->
+
+    <!-- open graph, SEO cuando se comparte el link por redes -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content="Cami Plans" />
+    <meta property="og:title" content="Cami Plans — Planificador de tareas, calendario y Pomodoro" />
+    <meta
+      property="og:description"
+      content="Organiza hasta 5 tareas activas en un tablero bento por urgencia con calendario sincronizado, cuenta regresiva, temporizador Pomodoro, notas rápidas y fondos dinámicos por estación."
+    />
+    <meta
+      property="og:url"
+      content="https://camilo-forero04.github.io/planificador-tareas/"
+    />
+    <meta
+      property="og:image"
+      content="https://camilo-forero04.github.io/planificador-tareas/assets/og-image.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Vista previa de Cami Plans: calendario sincronizado, tablero bento por urgencia, temporizador Pomodoro, logros y notas rápidas con fondos dinámicos"
+    />
+
+    <!-- open graph, SEO cuando se comparte el link por X-->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cami Plans — Planificador de tareas, calendario y Pomodoro" />
+    <meta
+      name="twitter:description"
+      content="Organiza hasta 5 tareas activas en un tablero bento por urgencia con calendario sincronizado, temporizador Pomodoro, notas rápidas y fondos dinámicos por estación."
+    />
+    <meta
+      name="twitter:image"
+      content="https://camilo-forero04.github.io/planificador-tareas/assets/og-image.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Vista previa de Cami Plans: calendario sincronizado, tablero bento por urgencia, temporizador Pomodoro, logros y notas rápidas con fondos dinámicos"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23bf2d59'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    /> <!-- favicon con codigo SVG -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" /> <!-- fuentes obviamente-->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Righteous&family=Sen:wght@400..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Righteous&family=Sen:wght@400..800&display=swap"
       rel="stylesheet"
-    />
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-      crossorigin="anonymous"
     />
     <link rel="stylesheet" href="./css/styles.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    />
   </head>
-  <body class="d-flex flex-column min-vh-100">
-    <!-- Navegación -->
-    <nav class="navbar navbar-expand-lg bg-pink">
-      <div class="container">
-        <a class="navbar-brand" href="#">
-          <span class="fw-bold display-6 text-white">CAMI PLANS</span>
+  <body>
+    <a class="skip-link" href="#contenidoPrincipal">Saltar al contenido</a> <!-- btn oculto para accesibilidad, (util para saltarse la navbar del lector de pantalla) es un estandar de accesibilidad WCAG-->
+
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="#calendario">
+          <span class="brand-mark" aria-hidden="true"> <!-- aria-hidden="true" evita leer el codigo del SVG para el lector de pantalla -->
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+          <span class="brand-name">CAMI PLANS</span>
         </a>
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
-          aria-label="Abrir navegación"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-            <li class="nav-item">
-              <a class="nav-link text-white" href="#">Tareas</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link text-white" href="#logros">Logros</a>
-            </li>
-          </ul>
-        </div>
+
+        <nav class="topnav" aria-label="Navegación principal"> <!-- aria-label: lo que se le dice al lector de pantalla -->
+          <a class="topnav-link" href="#calendario">Calendario</a>
+          <a class="topnav-link" href="#tareas">Tareas</a>
+          <a class="topnav-link" href="#logros">Logros</a>
+        </nav>
+
+        <div id="ambienteBadge" class="ambient-badge" aria-live="polite" title="Ambiente actual según estación y hora del día"></div>
       </div>
-    </nav>
+    </header>
 
-    <main class="container py-5 flex-grow-1">
-      <div class="row g-4">
-        <!-- formulario y tablero -->
-        <div class="col-lg-9">
-          <!-- formulario -->
-          <section class="mt-4 py-4 px-4 bg-black font-pink rounded-3">
-            <h2 class="mb-3">NUEVA TAREA</h2>
+    <main id="contenidoPrincipal" class="shell workspace">
 
-            <!-- alerta de campos -->
-            <div id="alertaSmart"></div>
+      <div class="workspace-grid">
+        <div class="workspace-main">
+          <!-- calendario sincronizado -->
+          <section id="calendario" class="calendar-section" aria-labelledby="tituloCalendario">
+            <div class="section-head calendar-section-head">
+              <h2 id="tituloCalendario" class="section-title">Calendario</h2>
+              <div class="cal-legend" aria-label="Leyenda de estados">
+                <span class="cal-legend-item"><span class="cal-dot is-urgent"></span>Urgente</span>
+                <span class="cal-legend-item"><span class="cal-dot is-active"></span>Activa</span>
+                <span class="cal-legend-item"><span class="cal-dot is-done"></span>Completada</span>
+              </div>
+            </div>
 
-            <form id="newTaskForm" novalidate>
-              <div class="row g-3">
-                <!-- nombre -->
-                <div class="col-md-6">
-                  <label for="inputObjetivo" class="form-label">
-                    ¿Qué esperas <span class="fw-bold">lograr</span>?
-                  </label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="inputObjetivo"
-                    placeholder="Ej: Maquetar el formulario en HTML"
-                  />
+            <div class="panel calendar-panel">
+              <div class="cal-toolbar">
+                <div class="cal-nav-group">
+                  <button type="button" class="cal-nav-btn" data-cal-nav="prev" aria-label="Periodo anterior">
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12.5 5L7.5 10l5 5" />
+                    </svg>
+                  </button>
+                  <button type="button" class="cal-today-btn" data-cal-nav="today">Hoy</button>
+                  <button type="button" class="cal-nav-btn" data-cal-nav="next" aria-label="Periodo siguiente">
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7.5 5l5 5-5 5" />
+                    </svg>
+                  </button>
+                  <span id="calendarioPeriodo" class="cal-period-label" aria-live="polite"></span>
                 </div>
 
-                <!-- fecha -->
-                <div class="col-md-6">
-                  <label for="inputTiempo" class="form-label">
-                    ¿Cuál es el <span class="fw-bold">tiempo límite</span>?
-                  </label>
-                  <input type="date" class="form-control" id="inputTiempo" />
+                <div class="cal-view-switch" role="tablist" aria-label="Modo de vista del calendario">
+                  <button type="button" role="tab" class="cal-view-btn" data-cal-view="week" aria-selected="false">Semanal</button>
+                  <button type="button" role="tab" class="cal-view-btn is-active" data-cal-view="month" aria-selected="true">Mensual</button>
+                  <button type="button" role="tab" class="cal-view-btn" data-cal-view="year" aria-selected="false">Anual</button>
+                </div>
+              </div>
+
+              <div id="calendarioCuerpo" class="cal-body"></div>
+              <div id="calendarioDetalle" class="cal-detail" hidden></div>
+            </div>
+          </section>
+
+          <!-- tablero de tareas -->
+          <section id="tareas" class="board-section" aria-labelledby="tituloTablero">
+            <div class="section-head board-section-head">
+              <div class="board-section-title-group">
+                <h2 id="tituloTablero" class="section-title">Tareas activas</h2>
+                <span id="contadorTareas" class="count-pill">0</span>
+              </div>
+            </div>
+
+            <div id="contenedorObjetivos" class="bento-grid">
+              <!-- tarjetas generadas por ui.js -->
+            </div>
+          </section>
+        </div>
+
+        <!-- panel lateral: reloj, logros y notas rapidas -->
+        <aside class="archive-rail" aria-label="Panel lateral">
+          <!-- reloj cuenta regresiva -->
+          <section id="reloj" class="clock-section" aria-labelledby="tituloReloj">
+            <div class="panel clock-panel">
+              <div class="clock-toolbar">
+                <div class="clock-heading">
+                  <span class="clock-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="10" cy="10" r="7.5" />
+                      <path d="M10 6v4l2.8 1.6" />
+                    </svg>
+                  </span>
+                  <div class="clock-title-group">
+                    <h2 id="tituloReloj" class="clock-title">Cuenta regresiva</h2>
+                    <p id="relojSubtitulo" class="clock-subtitle">Sin tareas pendientes</p>
+                  </div>
                 </div>
 
-                <!-- descripcion -->
-                <div class="col-12">
-                  <label for="inputRelevante" class="form-label">
-                    Descripción o <span class="fw-bold">primer paso concreto</span>
-                  </label>
-                  <textarea
-                    class="form-control"
-                    id="inputRelevante"
-                    rows="3"
-                    placeholder="Ej: Crear la estructura del formulario y conectar el evento submit..."
-                  ></textarea>
-                </div>
-
-                <!-- añadir -->
-                <div class="col-12 d-flex justify-content-end mt-3">
+                <div class="clock-view-switch" role="tablist" aria-label="Vista del reloj">
                   <button
-                    type="submit"
-                    class="btn btn-primary rounded-5 fw-semibold px-4"
+                    type="button"
+                    role="tab"
+                    class="clock-view-btn is-active"
+                    data-clock-view="task"
+                    aria-selected="true"
                   >
-                    + Agregar Tarea
+                    Tarea
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    class="clock-view-btn"
+                    data-clock-view="year"
+                    aria-selected="false"
+                  >
+                    Año
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    class="clock-view-btn"
+                    data-clock-view="pomodoro"
+                    aria-selected="false"
+                  >
+                    Pomodoro
                   </button>
                 </div>
               </div>
-            </form>
-          </section>
 
-          <!-- tablero-->
-          <section id="contenedorObjetivos" class="mt-4 bento-grid">
-            <!-- tajetas generadas con JS -->
-          </section>
-        </div>
+              <div id="relojDisplay" class="clock-grid" aria-live="off">
+                <div class="clock-unit">
+                  <span id="relojDias" class="clock-value">00</span>
+                  <span class="clock-label">Días</span>
+                </div>
+                <div class="clock-unit">
+                  <span id="relojHoras" class="clock-value">00</span>
+                  <span class="clock-label">Horas</span>
+                </div>
+                <div class="clock-unit">
+                  <span id="relojMinutos" class="clock-value">00</span>
+                  <span class="clock-label">Min</span>
+                </div>
+                <div class="clock-unit">
+                  <span id="relojSegundos" class="clock-value">00</span>
+                  <span class="clock-label">Seg</span>
+                </div>
+              </div>
 
-        <!-- aside de logros -->
-        <aside id="logros" class="col-lg-3">
-          <div class="logros-panel bg-brown text-white rounded-3 p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 id="tituloLogros" class="h4 mb-0">
-                <i class="fa-solid fa-trophy text-white"></i> LOGROS
-              </h2>
-              <span id="contadorLogros" class="badge bg-black">0</span>
+              <div id="pomodoroDisplay" class="pomodoro-body" hidden>
+                <div class="pomodoro-modes" role="group" aria-label="Modo Pomodoro">
+                  <button type="button" class="pomodoro-mode-btn is-active" data-pomodoro-mode="focus" aria-pressed="true">
+                    Enfoque
+                  </button>
+                  <button type="button" class="pomodoro-mode-btn" data-pomodoro-mode="short" aria-pressed="false">
+                    Descanso
+                  </button>
+                  <button type="button" class="pomodoro-mode-btn" data-pomodoro-mode="long" aria-pressed="false">
+                    Largo
+                  </button>
+                </div>
+
+                <div class="pomodoro-timer-box">
+                  <div
+                    id="kitchenTimer"
+                    class="kitchen-timer"
+                    role="slider"
+                    tabindex="0"
+                    aria-label="Temporizador clásico de cocina (arrastra o usa las flechas para ajustar minutos)"
+                    aria-valuemin="1"
+                    aria-valuemax="60"
+                    aria-valuenow="25"
+                    aria-valuetext="25 minutos"
+                  >
+                    <div class="kitchen-timer-dial">
+                      <svg
+                        id="kitchenTimerSvg"
+                        class="kitchen-timer-svg"
+                        viewBox="0 0 220 214"
+                        width="184"
+                        height="179"
+                        aria-hidden="true"
+                      >
+                        <!-- Carcasa minimalista estilo Lux Minute Minder -->
+                        <path
+                          class="lux-body"
+                          d="M 52 16
+                             Q 110 9 168 16
+                             Q 188 19 191 40
+                             L 199 184
+                             Q 200 196 188 196
+                             L 32 196
+                             Q 20 196 21 184
+                             L 29 40
+                             Q 32 19 52 16 Z"
+                        />
+
+                        <!-- Base simple -->
+                        <rect class="lux-base" x="18" y="192" width="184" height="14" rx="6" />
+
+                        <!-- Esfera limpia -->
+                        <circle class="lux-face" cx="110" cy="105" r="70" />
+
+                        <!-- Sector suave de tiempo restante -->
+                        <path id="kitchenTimerWedge" class="kitchen-timer-wedge" d="" />
+
+                        <!-- Escala minimalista de minutos (generada por reloj.js) -->
+                        <g id="kitchenTimerTicks"></g>
+
+                        <!-- Perilla-puntero minimalista -->
+                        <g id="kitchenTimerKnob" class="kitchen-timer-knob">
+                          <path
+                            class="lux-knob-fin"
+                            d="M 110 42
+                               L 116 90
+                               Q 117 122 110 130
+                               Q 103 122 104 90 Z"
+                          />
+                          <circle class="lux-knob-center" cx="110" cy="105" r="5" />
+                        </g>
+                      </svg>
+                    </div>
+
+                    <div class="kitchen-timer-readout">
+                      <span id="pomodoroTiempo" class="pomodoro-time" aria-live="off">25:00</span>
+                    </div>
+                  </div>
+
+                  <div class="pomodoro-progress-track" aria-hidden="true">
+                    <div id="pomodoroProgreso" class="pomodoro-progress-bar"></div>
+                  </div>
+                </div>
+
+                <div class="pomodoro-controls">
+                  <button type="button" id="btnPomodoroToggle" class="btn btn-primary pomodoro-btn-main" data-pomodoro-action="toggle">
+                    Iniciar
+                  </button>
+                  <button type="button" class="btn btn-secondary pomodoro-btn-reset" data-pomodoro-action="reset">
+                    Reiniciar
+                  </button>
+                </div>
+              </div>
             </div>
-            <p id="logrosVacio" class="text-white-50 small mb-0">
-              Aún no tienes logros. Cuando completes tus tareas, podrás guardarlas
-              aquí.
-            </p>
-            <ul id="listaLogros" class="list-unstyled d-grid gap-3 mb-0"></ul>
-          </div>
+          </section>
+
+          <!-- logros archivados -->
+          <section id="logros" class="archive-section" aria-labelledby="tituloLogros">
+            <div class="panel archive-panel">
+              <div class="panel-head archive-head">
+                <h2 id="tituloLogros" class="panel-title archive-title">
+                  <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6.5h14M4.5 6.5V16a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5V6.5M2.5 3.5h15v3h-15zM8 10.5h4" />
+                  </svg>
+                  <span>Logros</span>
+                </h2>
+                <span id="contadorLogros" class="count-pill">0</span>
+              </div>
+
+              <div class="archive-body">
+                <p id="logrosVacio" class="archive-empty">
+                  Expediente vacío. Cierra tu primera tarea para archivar la evidencia aquí.
+                </p>
+                <ul id="listaLogros" class="archive-list"></ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- notas rapidas -->
+          <section id="notas" class="notes-section" aria-labelledby="tituloNotas">
+            <div class="panel notes-panel">
+              <div class="panel-head notes-head">
+                <h2 id="tituloNotas" class="panel-title notes-title">
+                  <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v7.5L13.5 16H4.5A1.5 1.5 0 0 1 3 14.5V5a1.5 1.5 0 0 1 1.5-1.5z" />
+                    <path d="M13 16v-3.5a.5.5 0 0 1 .5-.5H17" />
+                    <path d="M6.5 7.5h7M6.5 10.5h4.5" />
+                  </svg>
+                  <span>Notas rápidas</span>
+                </h2>
+                <button type="button" id="btnLimpiarNotas" class="notes-clear-btn" title="Limpiar notas" disabled>
+                  Limpiar
+                </button>
+              </div>
+
+              <div class="notes-body">
+                <label for="notasRapidas" class="sr-only">Escribe tus notas rápidas</label>
+                <textarea
+                  id="notasRapidas"
+                  class="notes-textarea"
+                  rows="5"
+                  placeholder="Apunta ideas, pendientes rápidos o recordatorios..."
+                ></textarea>
+                <div class="notes-footer">
+                  <span id="notasEstado" class="notes-status" aria-live="polite">Sin cambios</span>
+                  <span id="notasContador" class="notes-counter">0 caracteres</span>
+                </div>
+              </div>
+            </div>
+          </section>
         </aside>
       </div>
     </main>
 
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-      crossorigin="anonymous"
-    ></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- modal de nueva tarea (desde el calendario) -->
+    <dialog id="modalNuevaTarea" class="task-modal" aria-labelledby="tituloFormulario">
+      <div class="panel form-panel task-modal-panel">
+        <div class="panel-head">
+          <div class="form-head-title">
+            <h2 id="tituloFormulario" class="panel-title">Nueva tarea</h2>
+            <span id="estadoUrgencia" class="urgency-hint" aria-live="polite"></span>
+          </div>
+          <button
+            type="button"
+            class="modal-close-btn"
+            data-action="close-modal"
+            aria-label="Cerrar formulario"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="alertaSmart" class="form-alert-region" aria-live="polite" aria-atomic="true"></div>
+
+        <form id="newTaskForm" class="task-form" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="inputObjetivo" class="field-label">
+                <span class="field-icon" data-icono="nombre" aria-hidden="true"></span>
+                <span>¿Qué esperas <strong>lograr</strong>?</span>
+              </label>
+              <input
+                type="text"
+                class="field-control"
+                id="inputObjetivo"
+                name="name"
+                required
+                aria-required="true"
+                aria-describedby="errorObjetivo"
+                placeholder="Ej: Completar el curso de Generation"
+                autocomplete="off"
+              />
+              <p id="errorObjetivo" class="field-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="inputTiempo" class="field-label">
+                <span class="field-icon" data-icono="fecha" aria-hidden="true"></span>
+                <span>¿Cuál es la <strong>fecha límite</strong>?</span>
+              </label>
+              <input
+                type="date"
+                class="field-control"
+                id="inputTiempo"
+                name="dueDate"
+                required
+                aria-required="true"
+                aria-describedby="errorTiempo"
+              />
+              <p id="errorTiempo" class="field-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="inputRelevante" class="field-label">
+                <span class="field-icon" data-icono="descripcion" aria-hidden="true"></span>
+                <span>Descripción o <strong>primer paso concreto</strong></span>
+              </label>
+              <span id="contadorDescripcion" class="field-meta" aria-live="polite">0 caracteres</span>
+            </div>
+            <textarea
+              class="field-control field-textarea"
+              id="inputRelevante"
+              name="description"
+              rows="3"
+              required
+              aria-required="true"
+              aria-describedby="errorRelevante"
+              placeholder="Ej: Entregar el proyecto final..."
+            ></textarea>
+            <p id="errorRelevante" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-action="close-modal">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M10 4v12M4 10h12" />
+              </svg>
+              <span>Agregar tarea</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- noti deshacer -->
+    <div id="toastRegion" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
     <script src="js/taskManager.js"></script>
     <script src="js/bento.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/validaciones-form.js"></script>
+    <script src="js/validaciones-tareas.js"></script>
+    <script src="js/calendario.js"></script>
+    <script src="js/reloj.js"></script>
+    <script src="js/notas.js"></script>
+    <script src="js/ambiente.js"></script>
+    <script src="js/iconos.js"></script>
     <script src="js/index.js"></script>
   </body>
 </html>
