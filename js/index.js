@@ -1,116 +1,245 @@
 "use strict";
 
-const taskManager = new TaskManager();
-console.log(taskManager.tasks);
+// conecta todo
 
-function validFormFieldInput(data) {
-  return (
-    data.name.trim() !== "" &&
-    data.description.trim() !== "" &&
-    data.dueDate.trim() !== ""
-  );
-}
+const taskManager = new TaskManager();
 
 document.addEventListener("DOMContentLoaded", () => {
+  const modalNuevaTarea = document.querySelector("#modalNuevaTarea");
   const newTaskForm = document.querySelector("#newTaskForm");
+  const inputObjetivo = document.querySelector("#inputObjetivo");
+  const inputTiempo = document.querySelector("#inputTiempo");
+  const inputRelevante = document.querySelector("#inputRelevante");
   const alertaSmart = document.querySelector("#alertaSmart");
   const contenedorObjetivos = document.querySelector("#contenedorObjetivos");
 
-  newTaskForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+  const reducirMovimiento = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const DURACION_ARCHIVAR = 240;
 
-    const name = document.querySelector("#inputObjetivo").value;
-    const description = document.querySelector("#inputRelevante").value;
-    const dueDate = document.querySelector("#inputTiempo").value;
+  let undoTimer = null;
 
-    const datos = { name, description, dueDate };
+  const sincronizarCalendario = () => {
+    if (typeof actualizarCalendario === "function") {
+      actualizarCalendario(taskManager.tasks, taskManager.achievements);
+    }
+  };
 
-    if (!validFormFieldInput(datos)) {
-      mostrarAlerta(
-        "Por favor completa todos los campos obligatorios.",
-        "warning",
-      );
-      return;
+  const sincronizarReloj = () => {
+    if (typeof actualizarReloj === "function") {
+      actualizarReloj(taskManager.tasks);
+    }
+  };
+
+  const pintarTablero = () => {
+    renderizarTareas(taskManager.tasks);
+    actualizarEstadoLimiteFormulario(newTaskForm, taskManager.tasks);
+    sincronizarCalendario();
+    sincronizarReloj();
+  };
+
+  const pintarLogros = (nuevo = false) => {
+    renderizarLogros(taskManager.achievements, nuevo);
+    sincronizarCalendario();
+  };
+
+  if (typeof iniciarCalendario === "function") {
+    iniciarCalendario();
+  }
+
+  if (typeof iniciarReloj === "function") {
+    iniciarReloj();
+  }
+
+  if (typeof iniciarNotas === "function") {
+    iniciarNotas();
+  }
+
+  if (typeof iniciarAmbiente === "function") {
+    iniciarAmbiente();
+  }
+
+  const cerrarModalNuevaTarea = () => {
+    if (modalNuevaTarea && modalNuevaTarea.open) {
+      modalNuevaTarea.close();
+    }
+  };
+
+  window.abrirModalNuevaTarea = (fechaISO = "") => {
+    if (!modalNuevaTarea || !puedeAgregarTarea(taskManager.tasks)) return;
+
+    if (inputTiempo && fechaISO && !inputTiempo.disabled) {
+      inputTiempo.value = fechaISO;
+      inputTiempo.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
-    ocultarAlerta();
+    if (!modalNuevaTarea.open) {
+      modalNuevaTarea.showModal();
+    }
 
-    taskManager.addTask(name.trim(), description.trim(), dueDate, "PORHACER");
-    console.log(taskManager.tasks);
+    if (inputObjetivo && !inputObjetivo.disabled) {
+      inputObjetivo.focus();
+    }
+  };
 
-    newTaskForm.reset();
-    renderizarTareas();
-  });
+  if (modalNuevaTarea) {
+    modalNuevaTarea.addEventListener("click", (event) => {
+      if (
+        event.target === modalNuevaTarea ||
+        event.target.closest("[data-action='close-modal']")
+      ) {
+        cerrarModalNuevaTarea();
+      }
+    });
+  }
+
+  configurarFechaMinima(inputTiempo);
+
+  /* limpiar y validar */
+
+  if (inputObjetivo) {
+    inputObjetivo.addEventListener("input", () =>
+      mostrarErrorCampo(inputObjetivo, "errorObjetivo", "")
+    );
+  }
+
+  if (inputTiempo) {
+    inputTiempo.addEventListener("input", () => {
+      const valor = inputTiempo.value.trim();
+      if (valor && !esFechaValidaNoPasada(valor)) {
+        mostrarErrorCampo(
+          inputTiempo,
+          "errorTiempo",
+          "La fecha límite no puede ser anterior a hoy."
+        );
+      } else {
+        mostrarErrorCampo(inputTiempo, "errorTiempo", "");
+      }
+    });
+  }
+
+  if (inputRelevante) {
+    inputRelevante.addEventListener("input", () =>
+      mostrarErrorCampo(inputRelevante, "errorRelevante", "")
+    );
+  }
+
+  if (alertaSmart) {
+    alertaSmart.addEventListener("click", (event) => {
+      if (event.target.closest("[data-action='close-alert']")) {
+        ocultarAlerta();
+      }
+    });
+  }
+
+  /* enviar form */
+
+  if (newTaskForm && inputObjetivo && inputTiempo && inputRelevante) {
+    newTaskForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (!puedeAgregarTarea(taskManager.tasks)) {
+        actualizarEstadoLimiteFormulario(newTaskForm, taskManager.tasks);
+        return;
+      }
+
+      const name = inputObjetivo.value.trim();
+      const dueDate = inputTiempo.value.trim();
+      const description = inputRelevante.value.trim();
+
+      const { valido, errores } = validarFormularioTarea({
+        name,
+        dueDate,
+        description,
+      });
+
+      mostrarErrorCampo(inputObjetivo, "errorObjetivo", errores.name);
+      mostrarErrorCampo(inputTiempo, "errorTiempo", errores.dueDate);
+      mostrarErrorCampo(inputRelevante, "errorRelevante", errores.description);
+
+      if (!valido) {
+        const primerInvalido = errores.name
+          ? inputObjetivo
+          : errores.dueDate
+            ? inputTiempo
+            : inputRelevante;
+
+        mostrarAlerta("Revisa los campos marcados antes de agregar la tarea.");
+        primerInvalido.focus();
+        return;
+      }
+
+      ocultarAlerta();
+
+      taskManager.addTask(name, description, dueDate, "PORHACER");
+      taskManager.save();
+
+      newTaskForm.reset();
+      configurarFechaMinima(inputTiempo);
+      pintarTablero();
+      cerrarModalNuevaTarea();
+    });
+  }
+
+  /* acciones en las tarjetas */
 
   contenedorObjetivos.addEventListener("click", (event) => {
     const btnToggle = event.target.closest("[data-action='toggle-status']");
-    if (!btnToggle) return;
+    if (btnToggle) {
+      const id = Number(btnToggle.dataset.taskId);
+      taskManager.toggleTaskStatus(id);
+      taskManager.save();
+      pintarTablero();
+      return;
+    }
 
-    const id = btnToggle.dataset.taskId;
-    taskManager.toggleTaskStatus(id);
-    renderizarTareas();
+    const btnDelete = event.target.closest("[data-action='delete']");
+    if (btnDelete) {
+      const taskId = Number(btnDelete.dataset.taskId);
+      const removed = taskManager.deleteTask(taskId);
+      if (!removed) return;
+
+      taskManager.save();
+      pintarTablero();
+
+      if (undoTimer) clearTimeout(undoTimer);
+      mostrarToastDeshacer(`Tarea "${removed.task.name}" eliminada.`, () => {
+        if (!puedeAgregarTarea(taskManager.tasks)) return;
+        taskManager.restoreTask(removed.task, removed.index);
+        taskManager.save();
+        pintarTablero();
+      });
+      undoTimer = setTimeout(ocultarToast, 6000);
+      return;
+    }
+
+    const btnArchivar = event.target.closest("[data-action='archive']");
+    if (btnArchivar) {
+      const taskId = Number(btnArchivar.dataset.taskId);
+
+      const archivar = () => {
+        if (!taskManager.tasks.some((t) => t.id === taskId)) return;
+        taskManager.archiveTask(taskId);
+        taskManager.save();
+        pintarTablero();
+        pintarLogros(true);
+      };
+
+      if (reducirMovimiento) {
+        archivar();
+        return;
+      }
+
+      const card = btnArchivar.closest(".task-card");
+      if (card) card.classList.add("archivando");
+      setTimeout(archivar, DURACION_ARCHIVAR);
+    }
   });
 
-  function mostrarAlerta(mensaje, tipo = "danger") {
-    alertaSmart.innerHTML = `
-      <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
-        ${mensaje}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-    `;
-  }
+  /* carga */
 
-  function ocultarAlerta() {
-    alertaSmart.innerHTML = "";
-  }
-
-  const ETIQUETA_ESTADO = {
-    PORHACER: "Por hacer",
-    COMPLETADA: "Completada",
-  };
-
-  function renderizarTareas() {
-    contenedorObjetivos.innerHTML = taskManager.tasks
-      .map((task) => {
-        const completada = task.status === "COMPLETADA";
-        const claseBento = calcularClaseBento(task);
-        const textoEstado = ETIQUETA_ESTADO[task.status] || task.status;
-        const fechaTexto = formatearFechaHumana(task.dueDate);
-
-        return `
-        <div class="p-3 text-white card-custom border ${
-          completada ? "border-success caso-cerrado" : "border-dark"
-        } d-flex flex-column ${claseBento}">
-          <h6 class="h6 mb-2 ${completada ? "text-decoration-line-through" : ""}">
-            ${task.name}
-          </h6>
-
-          <div class="p-2 description-box d-flex flex-column small mb-3">
-            <p class="mb-2 ${completada ? "text-decoration-line-through" : ""}">
-              ${task.description}
-            </p>
-            <div class="deadline text-center px-3 py-1 align-self-end">
-              <p class="fw-semibold mb-0 small">${fechaTexto}</p>
-            </div>
-          </div>
-
-          <div class="mt-auto pt-1 d-flex justify-content-between align-items-center gap-2 flex-wrap">
-            <span class="badge ${completada ? "bg-success" : "bg-dark"}">
-              ${textoEstado}
-            </span>
-            <button
-              type="button"
-              class="btn btn-sm ${completada ? "btn-success" : "btn-outline-light"} rounded-5"
-              data-action="toggle-status"
-              data-task-id="${task.id}"
-            >
-              <i class="fa-${completada ? "solid fa-circle-check" : "regular fa-circle"}"></i>
-              ${completada ? "Completada" : "Marcar completada"}
-            </button>
-          </div>
-        </div>
-      `;
-      })
-      .join("");
-  }
+  taskManager.load();
+  pintarTablero();
+  pintarLogros();
 });
