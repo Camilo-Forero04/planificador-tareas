@@ -8,10 +8,10 @@ function puedeAgregarTarea(tasks) {
   return Array.isArray(tasks) && tasks.length < MAX_TAREAS_ACTIVAS;
 }
 
-function actualizarEstadoLimiteFormulario(form, tasks) {
+function actualizarEstadoLimiteFormulario(form, tasks, estaEditando = false) {
   if (!form) return false;
 
-  const limiteAlcanzado = !puedeAgregarTarea(tasks);
+  const limiteAlcanzado = !estaEditando && !puedeAgregarTarea(tasks);
   const panel = form.closest(".form-panel");
   const controles = form.querySelectorAll(
     "input, textarea, button:not([data-action='close-modal'])"

@@ -6,12 +6,15 @@ const taskManager = new TaskManager();
 
 document.addEventListener("DOMContentLoaded", () => {
   const modalNuevaTarea = document.querySelector("#modalNuevaTarea");
+  const tituloFormulario = document.querySelector("#tituloFormulario");
+  const textoSubmitTarea = document.querySelector("#textoSubmitTarea");
   const newTaskForm = document.querySelector("#newTaskForm");
   const inputObjetivo = document.querySelector("#inputObjetivo");
   const inputTiempo = document.querySelector("#inputTiempo");
   const inputRelevante = document.querySelector("#inputRelevante");
   const alertaSmart = document.querySelector("#alertaSmart");
   const contenedorObjetivos = document.querySelector("#contenedorObjetivos");
+  const listaLogros = document.querySelector("#listaLogros");
 
   const reducirMovimiento = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
@@ -19,6 +22,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const DURACION_ARCHIVAR = 240;
 
   let undoTimer = null;
+  let tareaEnEdicionId = null;
+  let fechaOriginalEdicion = "";
 
   const sincronizarCalendario = () => {
     if (typeof actualizarCalendario === "function") {
@@ -34,7 +39,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const pintarTablero = () => {
     renderizarTareas(taskManager.tasks);
-    actualizarEstadoLimiteFormulario(newTaskForm, taskManager.tasks);
+    const editando = tareaEnEdicionId !== null;
+    actualizarEstadoLimiteFormulario(newTaskForm, taskManager.tasks, editando);
     sincronizarCalendario();
     sincronizarReloj();
   };
@@ -60,6 +66,24 @@ document.addEventListener("DOMContentLoaded", () => {
     iniciarAmbiente();
   }
 
+  const limpiarErroresFormulario = () => {
+    mostrarErrorCampo(inputObjetivo, "errorObjetivo", "");
+    mostrarErrorCampo(inputTiempo, "errorTiempo", "");
+    mostrarErrorCampo(inputRelevante, "errorRelevante", "");
+    ocultarAlerta();
+  };
+
+  const restablecerModalCrear = () => {
+    tareaEnEdicionId = null;
+    fechaOriginalEdicion = "";
+    if (newTaskForm) newTaskForm.reset();
+    if (tituloFormulario) tituloFormulario.textContent = "Nueva tarea";
+    if (textoSubmitTarea) textoSubmitTarea.textContent = "Agregar tarea";
+    configurarFechaMinima(inputTiempo);
+    limpiarErroresFormulario();
+    actualizarEstadoLimiteFormulario(newTaskForm, taskManager.tasks, false);
+  };
+
   const cerrarModalNuevaTarea = () => {
     if (modalNuevaTarea && modalNuevaTarea.open) {
       modalNuevaTarea.close();
@@ -68,6 +92,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.abrirModalNuevaTarea = (fechaISO = "") => {
     if (!modalNuevaTarea || !puedeAgregarTarea(taskManager.tasks)) return;
+
+    restablecerModalCrear();
 
     if (inputTiempo && fechaISO && !inputTiempo.disabled) {
       inputTiempo.value = fechaISO;
@@ -83,6 +109,49 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
+  const abrirModalEditarTarea = (taskId) => {
+    if (!modalNuevaTarea || !newTaskForm) return;
+    const task = taskManager.getTaskById(taskId);
+    if (!task) return;
+
+    tareaEnEdicionId = task.id;
+    fechaOriginalEdicion = task.dueDate || "";
+
+    limpiarErroresFormulario();
+    actualizarEstadoLimiteFormulario(newTaskForm, taskManager.tasks, true);
+
+    if (tituloFormulario) tituloFormulario.textContent = "Editar tarea";
+    if (textoSubmitTarea) textoSubmitTarea.textContent = "Guardar cambios";
+
+    if (inputTiempo) {
+      if (fechaOriginalEdicion && !esFechaValidaNoPasada(fechaOriginalEdicion)) {
+        inputTiempo.removeAttribute("min");
+      } else {
+        configurarFechaMinima(inputTiempo);
+      }
+      inputTiempo.value = fechaOriginalEdicion;
+      inputTiempo.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    if (inputObjetivo) {
+      inputObjetivo.value = task.name || "";
+      inputObjetivo.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    if (inputRelevante) {
+      inputRelevante.value = task.description || "";
+      inputRelevante.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    if (!modalNuevaTarea.open) {
+      modalNuevaTarea.showModal();
+    }
+
+    if (inputObjetivo) {
+      inputObjetivo.focus();
+    }
+  };
+
   if (modalNuevaTarea) {
     modalNuevaTarea.addEventListener("click", (event) => {
       if (
@@ -91,6 +160,10 @@ document.addEventListener("DOMContentLoaded", () => {
       ) {
         cerrarModalNuevaTarea();
       }
+    });
+
+    modalNuevaTarea.addEventListener("close", () => {
+      restablecerModalCrear();
     });
   }
 
@@ -107,7 +180,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (inputTiempo) {
     inputTiempo.addEventListener("input", () => {
       const valor = inputTiempo.value.trim();
-      if (valor && !esFechaValidaNoPasada(valor)) {
+      const esMismaOriginal = Boolean(
+        tareaEnEdicionId !== null && fechaOriginalEdicion && valor === fechaOriginalEdicion
+      );
+      if (valor && !esMismaOriginal && !esFechaValidaNoPasada(valor)) {
         mostrarErrorCampo(
           inputTiempo,
           "errorTiempo",
@@ -139,8 +215,10 @@ document.addEventListener("DOMContentLoaded", () => {
     newTaskForm.addEventListener("submit", (event) => {
       event.preventDefault();
 
-      if (!puedeAgregarTarea(taskManager.tasks)) {
-        actualizarEstadoLimiteFormulario(newTaskForm, taskManager.tasks);
+      const estaEditando = tareaEnEdicionId !== null;
+
+      if (!estaEditando && !puedeAgregarTarea(taskManager.tasks)) {
+        actualizarEstadoLimiteFormulario(newTaskForm, taskManager.tasks, false);
         return;
       }
 
@@ -148,11 +226,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const dueDate = inputTiempo.value.trim();
       const description = inputRelevante.value.trim();
 
-      const { valido, errores } = validarFormularioTarea({
-        name,
-        dueDate,
-        description,
-      });
+      const { valido, errores } = validarFormularioTarea(
+        { name, dueDate, description },
+        { fechaPermitida: estaEditando ? fechaOriginalEdicion : "" }
+      );
 
       mostrarErrorCampo(inputObjetivo, "errorObjetivo", errores.name);
       mostrarErrorCampo(inputTiempo, "errorTiempo", errores.dueDate);
@@ -165,26 +242,39 @@ document.addEventListener("DOMContentLoaded", () => {
             ? inputTiempo
             : inputRelevante;
 
-        mostrarAlerta("Revisa los campos marcados antes de agregar la tarea.");
+        mostrarAlerta(
+          estaEditando
+            ? "Revisa los campos marcados antes de guardar los cambios."
+            : "Revisa los campos marcados antes de agregar la tarea."
+        );
         primerInvalido.focus();
         return;
       }
 
       ocultarAlerta();
 
-      taskManager.addTask(name, description, dueDate, "PORHACER");
-      taskManager.save();
+      if (estaEditando) {
+        taskManager.updateTask(tareaEnEdicionId, { name, description, dueDate });
+      } else {
+        taskManager.addTask(name, description, dueDate, "PORHACER");
+      }
 
-      newTaskForm.reset();
-      configurarFechaMinima(inputTiempo);
-      pintarTablero();
+      taskManager.save();
       cerrarModalNuevaTarea();
+      pintarTablero();
     });
   }
 
   /* acciones en las tarjetas */
 
   contenedorObjetivos.addEventListener("click", (event) => {
+    const btnEdit = event.target.closest("[data-action='edit']");
+    if (btnEdit) {
+      const id = Number(btnEdit.dataset.taskId);
+      abrirModalEditarTarea(id);
+      return;
+    }
+
     const btnToggle = event.target.closest("[data-action='toggle-status']");
     if (btnToggle) {
       const id = Number(btnToggle.dataset.taskId);
@@ -236,6 +326,40 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(archivar, DURACION_ARCHIVAR);
     }
   });
+
+  /* acciones en logros archivados (favoritos y eliminar) */
+
+  if (listaLogros) {
+    listaLogros.addEventListener("click", (event) => {
+      const btnFav = event.target.closest("[data-action='toggle-favorite']");
+      if (btnFav) {
+        const achievementId = Number(btnFav.dataset.achievementId);
+        const updated = taskManager.toggleAchievementFavorite(achievementId);
+        if (!updated) return;
+        taskManager.save();
+        pintarLogros();
+        return;
+      }
+
+      const btnDeleteLogro = event.target.closest("[data-action='delete-achievement']");
+      if (btnDeleteLogro) {
+        const achievementId = Number(btnDeleteLogro.dataset.achievementId);
+        const removed = taskManager.deleteAchievement(achievementId);
+        if (!removed) return;
+
+        taskManager.save();
+        pintarLogros();
+
+        if (undoTimer) clearTimeout(undoTimer);
+        mostrarToastDeshacer(`Logro "${removed.achievement.name}" eliminado.`, () => {
+          taskManager.restoreAchievement(removed.achievement, removed.index);
+          taskManager.save();
+          pintarLogros();
+        });
+        undoTimer = setTimeout(ocultarToast, 6000);
+      }
+    });
+  }
 
   /* carga */
 

@@ -22,6 +22,9 @@ const ICONOS = {
   circle: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/></svg>`,
   reopen: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.5-3.8L4.5 7.5"/><path d="M4.5 4v3.5H8"/></svg>`,
   archive: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h14M4.5 6.5V16a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5V6.5M2.5 3.5h15v3h-15zM8 10.5h4"/></svg>`,
+  edit: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5a2.1 2.1 0 0 1 3 3L7 16l-4 1 1-4 9.5-9.5z"/></svg>`,
+  star: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.6l2.3 4.65 5.13.75-3.71 3.62.88 5.11L10 14.32l-4.6 2.41.88-5.11L2.57 8l5.13-.75L10 2.6z"/></svg>`,
+  starFilled: `<svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.6l2.3 4.65 5.13.75-3.71 3.62.88 5.11L10 14.32l-4.6 2.41.88-5.11L2.57 8l5.13-.75L10 2.6z"/></svg>`,
   trash: `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V6M6 6l.8 9.8a1.5 1.5 0 0 0 1.5 1.2h3.4a1.5 1.5 0 0 0 1.5-1.2L14 6"/></svg>`,
   close: `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>`,
   clock: `<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6.5V10l2.5 1.5"/></svg>`,
@@ -136,16 +139,28 @@ function plantillaTarjeta(task, esDestacada = false) {
           }
         </div>
 
-        <button
-          type="button"
-          class="btn btn-icon-danger"
-          data-action="delete"
-          data-task-id="${task.id}"
-          aria-label="Eliminar tarea: ${escapeHtml(task.name)}"
-          title="Eliminar tarea"
-        >
-          ${ICONOS.trash}
-        </button>
+        <div class="task-card-actions-secondary">
+          <button
+            type="button"
+            class="btn btn-icon-edit"
+            data-action="edit"
+            data-task-id="${task.id}"
+            aria-label="Editar tarea: ${escapeHtml(task.name)}"
+            title="Editar tarea"
+          >
+            ${ICONOS.edit}
+          </button>
+          <button
+            type="button"
+            class="btn btn-icon-danger"
+            data-action="delete"
+            data-task-id="${task.id}"
+            aria-label="Eliminar tarea: ${escapeHtml(task.name)}"
+            title="Eliminar tarea"
+          >
+            ${ICONOS.trash}
+          </button>
+        </div>
       </div>
     </article>
   `;
@@ -194,12 +209,38 @@ function plantillaLogro(logro, esNuevo) {
     month: "short",
     year: "numeric",
   });
+  const esFavorito = Boolean(logro.favorite);
 
   return `
-    <li class="archive-item${esNuevo ? " es-nuevo" : ""}">
+    <li class="archive-item${esNuevo ? " es-nuevo" : ""}${esFavorito ? " is-favorite" : ""}">
       <span class="archive-item-icon" aria-hidden="true">${ICONOS.check}</span>
       <div class="archive-item-content">
-        <h3 class="archive-item-title">${escapeHtml(logro.name)}</h3>
+        <div class="archive-item-head">
+          <h3 class="archive-item-title">${escapeHtml(logro.name)}</h3>
+          <div class="archive-item-actions">
+            <button
+              type="button"
+              class="archive-action-btn archive-fav-btn${esFavorito ? " is-active" : ""}"
+              data-action="toggle-favorite"
+              data-achievement-id="${logro.id}"
+              aria-pressed="${esFavorito}"
+              aria-label="${esFavorito ? "Quitar de favoritos" : "Marcar como favorito"}: ${escapeHtml(logro.name)}"
+              title="${esFavorito ? "Favorito (protegido contra borrado automático)" : "Marcar como favorito para evitar borrado automático"}"
+            >
+              ${esFavorito ? ICONOS.starFilled : ICONOS.star}
+            </button>
+            <button
+              type="button"
+              class="archive-action-btn archive-delete-btn"
+              data-action="delete-achievement"
+              data-achievement-id="${logro.id}"
+              aria-label="Eliminar logro: ${escapeHtml(logro.name)}"
+              title="Eliminar logro"
+            >
+              ${ICONOS.trash}
+            </button>
+          </div>
+        </div>
         ${
           logro.description
             ? `<p class="archive-item-desc">${escapeHtml(logro.description)}</p>`
@@ -217,8 +258,9 @@ function renderizarLogros(logros, nuevo = false) {
   const contador = document.querySelector("#contadorLogros");
   const vacio = document.querySelector("#logrosVacio");
   const lista = document.querySelector("#listaLogros");
+  const limite = typeof MAX_LOGROS_ARCHIVADOS === "number" ? MAX_LOGROS_ARCHIVADOS : 5;
 
-  if (contador) contador.textContent = String(logros.length);
+  if (contador) contador.textContent = `${logros.length} / ${limite}`;
   if (vacio) vacio.hidden = logros.length > 0;
   if (lista) {
     lista.innerHTML = logros
