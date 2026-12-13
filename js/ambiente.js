@@ -73,8 +73,8 @@
 
   function obtenerMomentoDelDia(fecha) {
     const hora = fecha.getHours();
-    if (hora >= 6 && hora < 17) return "day";
-    if (hora >= 17 && hora < 20) return "afternoon";
+    if (hora >= 6 && hora < 12) return "day";
+    if (hora >= 12 && hora < 18) return "afternoon";
     return "night";
   }
 
