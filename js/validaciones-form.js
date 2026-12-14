@@ -31,7 +31,8 @@ function configurarFechaMinima(inputTiempo) {
   inputTiempo.min = obtenerFechaHoyISO();
 }
 
-function validarFormularioTarea({ name, dueDate, description }) {
+function validarFormularioTarea({ name, dueDate, description }, opciones = {}) {
+  const { fechaPermitida = "" } = opciones;
   const errores = {
     name: "",
     dueDate: "",
@@ -42,9 +43,12 @@ function validarFormularioTarea({ name, dueDate, description }) {
     errores.name = "Escribe un nombre claro para el objetivo.";
   }
 
-  if (!dueDate || !dueDate.trim()) {
+  const fechaLimpia = dueDate ? dueDate.trim() : "";
+  const esMismaFechaOriginal = Boolean(fechaPermitida && fechaLimpia === fechaPermitida);
+
+  if (!fechaLimpia) {
     errores.dueDate = "Selecciona una fecha límite.";
-  } else if (!esFechaValidaNoPasada(dueDate.trim())) {
+  } else if (!esMismaFechaOriginal && !esFechaValidaNoPasada(fechaLimpia)) {
     errores.dueDate = "La fecha límite no puede ser anterior a hoy.";
   }
 

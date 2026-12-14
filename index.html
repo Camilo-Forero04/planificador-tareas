@@ -3,21 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cami Plans - gestionador de objetivos</title>
+    <title>Cami Plans - gestionador de objetivos</title> <!-- lo que se ve en el tab -->
     <meta
       name="description"
       content="Organiza hasta 5 tareas activas en un tablero bento por urgencia con calendario semanal/mensual/anual, reloj Pomodoro, notas rápidas, archivo de logros y fondos dinámicos por estación y hora del día."
-    />
-    <meta name="author" content="Camilo Alexander Forero Mancilla" /> <!-- meta SEO yo-->
-    <meta name="theme-color" content="#bf2d59" /> <!-- color de la barra de navegacion-->
+    /> <!-- SEO: lo que se ve en la lista de paginas buscadas -->
+    <meta name="author" content="Camilo Alexander Forero Mancilla" /> <!-- SEO: nombre del autor-->
+    <meta name="theme-color" content="#bf2d59" /> <!-- color de la barra de navegacion del celular, donde se hace la busqueda: se ve mejor integrado como app nativa-->
     <link
       rel="canonical" 
       href="https://camilo-forero04.github.io/planificador-tareas/"
     /> <!-- soy el original, evita duplicados -->
 
-    <!-- open graph, SEO cuando se comparte el link por redes -->
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_CO" />
+    <!-- open graph, SEO cuando se comparte el link por redes vista previa-->
+    <meta property="og:type" content="website" /> <!--tambien hay article, profile, video.movie o music.song o book-->
+    <meta property="og:locale" content="es_CO" /> <!-- español, colombia-->
     <meta property="og:site_name" content="Cami Plans" />
     <meta property="og:title" content="Cami Plans — Planificador de tareas, calendario y Pomodoro" />
     <meta
@@ -55,11 +55,12 @@
       name="twitter:image:alt"
       content="Vista previa de Cami Plans: calendario sincronizado, tablero bento por urgencia, temporizador Pomodoro, logros y notas rápidas con fondos dinámicos"
     />
+    <!-- favicon con codigo SVG (Scalable Vector Graphics) formato de imagen sin pixeles, solo instrucciones matematicas(coordenadas, lineas, curvas, y formas geometricas) con data URI -->
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23bf2d59'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
-    /> <!-- favicon con codigo SVG -->
+    />  <!-- viewBox crea un lienzo matemático de 32x32, <rect> dibuja un cuadrado rojo de base, <path d='...'> traza el chulo blanco usando coordenadas (M = Mover inicio, l/L = Dibujar línea)--> 
     <link rel="preconnect" href="https://fonts.googleapis.com" /> <!-- fuentes obviamente-->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -75,7 +76,7 @@
       <div class="shell topbar-inner">
         <a class="brand" href="#calendario">
           <span class="brand-mark" aria-hidden="true"> <!-- aria-hidden="true" evita leer el codigo del SVG para el lector de pantalla -->
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"> <!-- stroke="currentColor" adopta el color del texto contenedor, width define el grosor, y linecap/linejoin suavizan las puntas y esquinas del trazo -->
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
           </span>
@@ -88,7 +89,9 @@
           <a class="topnav-link" href="#logros">Logros</a>
         </nav>
 
-        <div id="ambienteBadge" class="ambient-badge" aria-live="polite" title="Ambiente actual según estación y hora del día"></div>
+        <div id="ambienteBadge" class="ambient-badge" aria-live="polite" title="Ambiente actual según estación y hora del día"> 
+          <!-- 2 iconos generados en ambiente.js -->
+        </div>
       </div>
     </header>
 
@@ -97,7 +100,7 @@
       <div class="workspace-grid">
         <div class="workspace-main">
           <!-- calendario sincronizado -->
-          <section id="calendario" class="calendar-section" aria-labelledby="tituloCalendario">
+          <section id="calendario" class="calendar-section" aria-labelledby="tituloCalendario"><!--lee lo que esta dentro del id-->
             <div class="section-head calendar-section-head">
               <h2 id="tituloCalendario" class="section-title">Calendario</h2>
               <div class="cal-legend" aria-label="Leyenda de estados">
@@ -121,7 +124,9 @@
                       <path d="M7.5 5l5 5-5 5" />
                     </svg>
                   </button>
-                  <span id="calendarioPeriodo" class="cal-period-label" aria-live="polite"></span>
+                  <span id="calendarioPeriodo" class="cal-period-label" aria-live="polite">
+                    <!-- generado desde calendario.js tipo de vista segun gusto, semanal, mensual, anual-->
+                  </span>
                 </div>
 
                 <div class="cal-view-switch" role="tablist" aria-label="Modo de vista del calendario">
@@ -201,7 +206,7 @@
                 </div>
               </div>
 
-              <div id="relojDisplay" class="clock-grid" aria-live="off">
+              <div id="relojDisplay" class="clock-grid" aria-live="off"> <!-- imaginate escuchar todo el tiempo a cada segundo cada cambio, una pesadilla, mejor aria-live="off"-->
                 <div class="clock-unit">
                   <span id="relojDias" class="clock-value">00</span>
                   <span class="clock-label">Días</span>
@@ -380,7 +385,9 @@
         <div class="panel-head">
           <div class="form-head-title">
             <h2 id="tituloFormulario" class="panel-title">Nueva tarea</h2>
-            <span id="estadoUrgencia" class="urgency-hint" aria-live="polite"></span>
+            <span id="estadoUrgencia" class="urgency-hint" aria-live="polite">
+              <!-- generado desde iconos.js-->
+            </span>
           </div>
           <button
             type="button"
@@ -392,7 +399,9 @@
           </button>
         </div>
 
-        <div id="alertaSmart" class="form-alert-region" aria-live="polite" aria-atomic="true"></div>
+        <div id="alertaSmart" class="form-alert-region" aria-live="polite" aria-atomic="true">
+          <!--generado desde validaciones-form.js-->
+        </div> <!-- aria-live="polite" vigila cambios y los indica, pero spera lo que el usuario esta haciendo actualmente y luego si indica los cambios que hubieron aria-atomic="true" obliga a leer el mensaje completo-->
 
         <form id="newTaskForm" class="task-form" novalidate>
           <div class="form-row">
@@ -458,11 +467,11 @@
             <button type="button" class="btn btn-secondary" data-action="close-modal">
               Cancelar
             </button>
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" id="btnSubmitTarea" class="btn btn-primary">
               <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <path d="M10 4v12M4 10h12" />
               </svg>
-              <span>Agregar tarea</span>
+              <span id="textoSubmitTarea">Agregar tarea</span>
             </button>
           </div>
         </form>
