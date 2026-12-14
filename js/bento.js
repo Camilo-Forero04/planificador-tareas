@@ -5,7 +5,7 @@ function obtenerDiasRestantes(dueDate) {
   hoy.setHours(0, 0, 0, 0);
 
   const fechaLimite = new Date(`${dueDate}T00:00:00`);
-  return Math.ceil((fechaLimite - hoy) / (1000 * 60 * 60 * 24));
+  return Math.ceil((fechaLimite - hoy) / (1000 * 60 * 60 * 24)); //math ceil redondeo hacia arriba
 }
 
 function obtenerNivelUrgencia(task) {
